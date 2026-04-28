@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// --- NOS MODELES DE DONNEES ---
+
+model User {
+  id              Int           @id @default(autoincrement())
+  email           String        @unique
+  password        String        // Sera haché pour la sécurité
+  preferredGenres String?       // Ex: "Action,Science-Fiction" (séparés par des virgules)
+  ratings         MovieRating[] // Lien vers les notes de cet utilisateur
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model MovieRating {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  movieId   Int      // L'ID du film provenant de l'API TMDB
+  rating    Int      // Note de 1 à 5
+  createdAt DateTime @default(now())
+
+  // Un utilisateur ne peut noter un même film qu'une seule fois
+  @@unique([userId, movieId]) 
+}
